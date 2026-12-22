@@ -1,11 +1,11 @@
 /* 캠순이 서비스 워커(앱 2.14) — 신호가 없는 캠핑장에서도 앱을 열 수 있게 앱 파일만 이 기기에 보관한다.
-   · 앱 화면(index.html): 인터넷 먼저 — 3.5초 안에 응답이 안 오면 보관본, 받을 때마다 보관본을 새것으로
+   · 앱 화면(index.html): 인터넷 먼저 — 3.5초 안에 끝까지 못 받으면 보관본, 받을 때마다 보관본을 새것으로
    · Firebase 묶음(fb-sdk.<해시>.js)·아이콘: 보관본 먼저(이름에 해시가 있거나 거의 안 바뀜)
    · 장비 사진(gear/): 보관본 먼저, 3일 지난 보관본은 뒤에서 새로 받음 · 900장까지
    · ver.json(새 버전 확인)·다른 주소(Firebase 서버·날씨·글꼴·three.js)는 손대지 않음
    짐·배치 같은 자료는 여기서 보관하지 않는다(Firebase 가 이 기기 저장본에 따로 보관). */
 'use strict';
-const BUILD = "2698897a4fdf";
+const BUILD = "a481597eea07";
 const SHELL = 'cs-shell-' + BUILD, IMG = 'cs-img';
 const BASE = new URL('./', self.location.href).href;
 const SDK_RE = /fb-sdk\.[0-9a-f]{10}\.js/;
@@ -66,19 +66,30 @@ self.addEventListener('fetch', function (e) {
   if (/^gear\/(th\/)?[\w.-]+\.webp$/.test(rel)) e.respondWith(img(e, req));
 });
 
+/* 앱 2.74: 화면은 끝까지 다 받은 것만 씀 — 예전엔 응답 머리만 오면 '받았다'고 보고 넘겨, 신호가 약해 본문이 멈추면 보관본이 있어도 빈 화면이었음.
+   보관본이 있으면 3.5초(새로 고침 단추 ?u= 는 20초) 안에 다 못 받을 때 보관본을 보여 주고, 뒤에서 마저 받아 다음에 열 때 씀 · 보관본이 없으면(처음) 오는 대로 보여 줌.
+   새 화면을 보관하기 전에 그 화면이 부르는 Firebase 묶음부터 보관(묶음이 없으면 끊긴 곳에서 새 화면이 안 열림) */
+function keepShell(key, blob, r) {
+  return caches.open(SHELL).then(function (c) {
+    return blob.text().then(function (html) {
+      const m = SDK_RE.exec(html), sdk = m && new URL(m[0], BASE).href;
+      return (sdk ? c.match(sdk).then(function (h) { return h || c.add(sdk); }) : Promise.resolve()).then(function () { return c.put(key, new Response(blob, { status: r.status, statusText: r.statusText, headers: r.headers })); });
+    });
+  });
+}
 function nav(e, req) {
-  const key = navKey(req.url);
-  let copy = null;
-  const net = fetch(req).then(function (r) { if (r.ok && r.type === 'basic' && !r.redirected) copy = r.clone(); return r; });
-  e.waitUntil(net.then(function () { return copy && caches.open(SHELL).then(function (c) { return c.put(key, copy); }); }).catch(function () { /* 다음에 다시 */ }));
-  const saved = function () { return caches.open(SHELL).then(function (c) { return c.match(key).then(function (r) { return r || c.match(BASE); }); }); };
-  return new Promise(function (res, rej) {
-    let done = false;
-    const give = function (r) { if (!done && r) { done = true; res(r); } };
-    const t = setTimeout(function () { saved().then(give); }, NAV_WAIT);
-    net.then(function (r) { clearTimeout(t); give(r); }, function (err) {
-      clearTimeout(t);
-      saved().then(function (r) { if (r) give(r); else if (!done) { done = true; rej(err); } });
+  const key = navKey(req.url), wait = /[?&]u=[0-9a-f]/.test(req.url) ? 20000 : NAV_WAIT;
+  const usable = function (r) { return r.ok && r.type === 'basic' && !r.redirected; };
+  const saved = caches.open(SHELL).then(function (c) { return c.match(key).then(function (r) { return r || c.match(BASE); }); }).catch(function () { return null; });
+  const net = fetch(req);
+  /* 뒤에서 끝까지 받아 보관(보여 준 것과 따로) */
+  const full = net.then(function (r) { if (!usable(r)) return null; const cp = r.clone(); return cp.blob().then(function (b) { return { b: b, r: r }; }); });
+  e.waitUntil(full.then(function (x) { return x && keepShell(key, x.b, x.r); }).catch(function () { /* 다음에 다시 */ }));
+  return saved.then(function (old) {
+    if (!old) return net;
+    return new Promise(function (res) {
+      const t = setTimeout(function () { res(old); }, wait);
+      full.then(function (x) { clearTimeout(t); if (x) res(new Response(x.b, { status: x.r.status, statusText: x.r.statusText, headers: x.r.headers })); else net.then(res); }, function () { clearTimeout(t); res(old); });
     });
   });
 }
