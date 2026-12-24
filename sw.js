@@ -5,7 +5,7 @@
    · ver.json(새 버전 확인)·다른 주소(Firebase 서버·날씨·글꼴·three.js)는 손대지 않음
    짐·배치 같은 자료는 여기서 보관하지 않는다(Firebase 가 이 기기 저장본에 따로 보관). */
 'use strict';
-const BUILD = "6cded3f84555";
+const BUILD = "6e9e03876fb2";
 const SHELL = 'cs-shell-' + BUILD, IMG = 'cs-img';
 const BASE = new URL('./', self.location.href).href;
 const SDK_RE = /fb-sdk\.[0-9a-f]{10}\.js/;
@@ -63,7 +63,7 @@ self.addEventListener('fetch', function (e) {
   if (rel === 'ver.json' || rel === 'sw.js') return;
   if (SDK_RE.test(rel) && rel.indexOf('/') < 0) { e.respondWith(cacheFirst(req, SHELL)); return; }
   if (ICONS.indexOf(rel) >= 0 || rel === 'icon-512.png' || rel === 'icon-512-maskable.png') { e.respondWith(cacheFirst(req, SHELL)); return; }
-  if (/^gear\/(th\/)?[\w.-]+\.webp$/.test(rel)) e.respondWith(img(e, req));
+  if (/^(gear\/(th\/)?|plan\/)[\w.-]+\.webp$/.test(rel)) e.respondWith(img(e, req));
 });
 
 /* 앱 2.74: 화면은 끝까지 다 받은 것만 씀 — 예전엔 응답 머리만 오면 '받았다'고 보고 넘겨, 신호가 약해 본문이 멈추면 보관본이 있어도 빈 화면이었음.
