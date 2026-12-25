@@ -5,9 +5,10 @@
    · ver.json(새 버전 확인)·다른 주소(Firebase 서버·날씨·글꼴·three.js)는 손대지 않음
    짐·배치 같은 자료는 여기서 보관하지 않는다(Firebase 가 이 기기 저장본에 따로 보관). */
 'use strict';
-const BUILD = "91556cf010bb";
+const BUILD = "e60d45779f37";
 const SHELL = 'cs-shell-' + BUILD, IMG = 'cs-img';
 const BASE = new URL('./', self.location.href).href;
+const WALK = new URL('/camsuni-walk/', self.location.href).href; /* 산책 지도 자료(같은 주소의 따로 둔 공개 저장소) */
 const SDK_RE = /fb-sdk\.[0-9a-f]{10}\.js/;
 const NAV_WAIT = 3500, IMG_MAX = 900, IMG_AGE = 3 * 864e5;
 const ICONS = ['manifest.webmanifest', 'icon-192.png', 'favicon-48.png', 'icon.svg', 'apple-touch-icon.png'];
@@ -57,13 +58,15 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   const req = e.request;
-  if (req.method !== 'GET' || req.url.indexOf(BASE) !== 0) return;
+  if (req.method !== 'GET') return;
+  if (req.url.indexOf(WALK) === 0) { const f = req.url.slice(WALK.length); if (f === 'index.json') e.respondWith(walkIndex(e, req)); else if (/^[\w.-]+\.json$/.test(f)) e.respondWith(img(e, req)); return; }
+  if (req.url.indexOf(BASE) !== 0) return;
   const rel = req.url.slice(BASE.length).split(/[?#]/)[0];
   if (req.mode === 'navigate') { e.respondWith(nav(e, req)); return; }
   if (rel === 'ver.json' || rel === 'sw.js') return;
   if (SDK_RE.test(rel) && rel.indexOf('/') < 0) { e.respondWith(cacheFirst(req, SHELL)); return; }
   if (ICONS.indexOf(rel) >= 0 || rel === 'icon-512.png' || rel === 'icon-512-maskable.png') { e.respondWith(cacheFirst(req, SHELL)); return; }
-  if (/^(gear\/(th\/)?|plan\/)[\w.-]+\.webp$/.test(rel)) e.respondWith(img(e, req));
+  if (/^(gear\/(th\/)?|plan\/)[\w.-]+\.webp$/.test(rel) || /^walk\/[\w.-]+\.json$/.test(rel)) e.respondWith(img(e, req));
 });
 
 /* 앱 2.74: 화면은 끝까지 다 받은 것만 씀 — 예전엔 응답 머리만 오면 '받았다'고 보고 넘겨, 신호가 약해 본문이 멈추면 보관본이 있어도 빈 화면이었음.
@@ -102,6 +105,16 @@ function cacheFirst(req, name) {
   });
 }
 
+/* 산책 지도 색인은 새것 먼저(새 캠핑장이 바로 보이고, 자료를 내리면 카드도 바로 숨음) · 신호가 없을 때만 보관본 */
+function walkIndex(e, req) {
+  return caches.open(IMG).then(function (c) {
+    return fetch(req).then(function (r) {
+      if (r.ok && r.type === 'basic') { const cp = r.clone(); e.waitUntil(c.put(req, cp).catch(function () { /* 저장 공간 부족 */ })); }
+      else if (r.status === 404 || r.status === 410) e.waitUntil(c.delete(req));
+      return r;
+    }, function (x) { return c.match(req).then(function (hit) { if (hit) return hit; throw x; }); });
+  });
+}
 function img(e, req) {
   return caches.open(IMG).then(function (c) {
     const get = function () {
