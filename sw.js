@@ -5,7 +5,7 @@
    · ver.json(새 버전 확인)·다른 주소(Firebase 서버·날씨·글꼴·three.js)는 손대지 않음
    짐·배치 같은 자료는 여기서 보관하지 않는다(Firebase 가 이 기기 저장본에 따로 보관). */
 'use strict';
-const BUILD = "8878dc30f2cb";
+const BUILD = "8b8c4f3056d0";
 const SHELL = 'cs-shell-' + BUILD, IMG = 'cs-img';
 const BASE = new URL('./', self.location.href).href;
 const WALK = new URL('/camsuni-walk/', self.location.href).href; /* 산책 지도 자료(같은 주소의 따로 둔 공개 저장소) */
@@ -14,6 +14,8 @@ const NAV_WAIT = 3500, IMG_MAX = 900, IMG_AGE = 3 * 864e5;
 const ICONS = ['manifest.webmanifest', 'icon-192.png', 'favicon-48.png', 'icon.svg', 'apple-touch-icon.png'];
 /* 같은 이름으로 사진을 바꾼 장비(앱 2.18 — 타프 4종 세트 사진 → 단품 사진): 새 판이 켜질 때 이 기기 보관본을 지워 바로 새 사진을 받음
    (사진은 '보관본 먼저'라 그대로 두면 3일 동안 옛 사진) · 다음에 같은 이름으로 사진을 바꾸면 이 목록만 바꿈 */
+/* 새 그림(앱 2.88): pic/<내용 지문>.webp — 빌드가 채운 목록. 앞의 PICF 개(첫 화면)는 설치할 때, 나머지는 앱이 뜬 뒤(메시지 'pics') 조금씩. PICN = 새해 그림: 철 며칠 전부터 앱이 'pics+ny' 로 부탁할 때만. 이름이 내용 지문이라 보관본 먼저 */
+const PICS = ["0690622fbf","ea7030bb21","c9abc2a98b","23abad8459","9a62c5b4bc","1feb73b775","b22ccfdacd","63ea4d5076","8c2f12749c","fe990edebe","58aaeb7d09","352816e4d3","dbca4f4437","f68f04b7f0","57a699790f","a17838a4be","1cd5268d5d","55fe6f5772","5ca48c6e2d","09acfcff48","9449098568","1eeb240ce9","8e8fb01566","c167a5c26e","838a635cf2","679c6fb4e4","e704e544e5","c048599121","faf560cfc0","94d9f4c2e7","ae1d696b04","7fd9fc7614","a897e7caac","e2eac2f938","57759c95df","4b83b05b50","ae6aaee561","c7f4f18d00","04431b2ae6","6ba514f747","4bdbd7815c","3b674fbb2a","f76b6caa29","5f06919c72","b301266b0e","e9a4212118","f82e83214e","02092219ea","8e08c77d6a","9de796db6a","ffa548a1a8","a8499c5b9f","02ac6a7297","99d2631e9c","395df87ea2","d94b32cb08","a6ac7097f2","6a0bd495f5","539dee7996","53646c1e5c","50bfbe36b3","0812cf756b","3906097008","e54d460c7b","b8a2ebbd29","d92e7e75c2","27be910677","1b2bfb6df6","765491b31a","f307af47f2","dd5b15bdf6","d7240b150b","b790885e27","fc8a5a39d4","0f38b0419f","b5dadb9e27","f3a4bd1450","893c14aaef","768dcf66a3","75cad3744a","85de841db5","1b3d6c27ca","7b27ab6602","771a37459a","800c5fe65f","89f114d146","3e1faf22ee","714561d2be","e95ad66d7a","0883ff2480","1fbc687af7","3433d03507","7243997d6f","b1c86bf5da","d2e05e3c37","6b34eb4b43","1cbd61cd6b","9bac53c707","e677e5d31a","6a39d0c306","81f72f480a","44224a6325","70628db1ac","67ff3264e5","dbc2de5140","7272df9f06","1fcc067ba0","1cd37d0bb0","73de8af96d","7372d49776","be49c1305e","b629459e66","2dc453a7e3","efd93bac17","90008c05ca","23c3569910","f0ef988d1c","a9a25c2c0d","372664f00b","ebe77bc31a","179cdb1bc5","58a0bcaefb","41b0e5bfac","15f94e9fa8","e5a653d038","d0d98c0131","396fcf6524","b10c93fa98","3d1c087532","6821c8d930","9c6821c8a5","191cfb32f7","57bc20ba2e","c70435d7e4","66744d0ea5","dcca1bcc1f","df75d6612d","00d231f9ad","07c624ea9d","dddd179bc4","347c72c857","74abdf7ba0","b8e10cfe55","8c7621bdec","87d66ca0af","2f00932dd3","1aa5a03e32","b94dace08d","be50c1a29e","a0f4c2c8e1","89af155d04","d303bed307","a7e364fd48","501283e1f7","9eb922395f","26305f539a","012e9f7f46","d99deb5362","73a89b51b6","532e5fd6ce","e9ce35e55c","69a8f821f4","4dfd009705","f088655359","f4988eb302","19afe63cf0","601785bfaa","5bc2f749c1","d7752677b6","b0f328c288","c9b78fa2ed","0b38819afd","905a6d261e","4a55813f3b","0cdee85cd1","a2339504b1","5f116c84fd","5744800f7f","e1dbd3fdff","90f980f960","609e23fac9","78e9762723","59f02248c5","f4debe4d99","7d70b6afce","40f43f5e90","a09444d4ff","2a868a713b","9bb996755e","637542289e","2493398773","20f029a8dc","514fb68f04","926bbd5aa7","9fc4442241","a29224efe1","55614416a2","f230c6b560","d8a72e0f8d","ce4c158fcb","a184ae22cf","34287ef9e3","c7cdf7ab40","7e70217877","9d43d8deb5","63f1bbdf26","4125875ef4","f6c4b386d9","ef3817e34f","7ec257c796","78b2e56414","0f54f06143","4f9f1c0c88","f3a5523e9a","65acfa973e","f0644b3c23","9c9cb7b6b1","b919a6b6dd","dfaf3ea7ae","172937f2d0","9800fbbb0a","08cc3bbc46","884b4acf03","40ce6a7e09","4eedd07bb3","a8bf893116","dbb178d5a5","5c71678e76","b7160eab89","5d6e3de2e9","20dd84da4e"], PICN = ["aa1318c487","d9b8ceb9ce","3d89480b6e","57c33d6df0","203ccd7a6c","6140a51809","502f350f1b","5043ea4965","408914bf22","3b90b812f5"], PICF = 54, PIC = 'cs-pic';
 const RENEW = ['p_recta_l', 'p_recta_m', 'p_hexa_l', 'p_hexa_m'];
 
 /* 같은 화면을 가리키는 주소는 한 칸에: ?j=초대코드·#…는 빼고 index.html 은 폴더 주소로 */
@@ -29,6 +31,31 @@ function plain(r) {
   return r.blob().then(function (b) { return new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers }); });
 }
 
+function picFill(list) {
+  return caches.open(PIC).then(function (c) {
+    return c.keys().then(function (ks) {
+      const have = {}; ks.forEach(function (k) { have[k.url] = 1; });
+      const q = list.map(function (h) { return new URL('pic/' + h + '.webp', BASE).href; }).filter(function (u) { return !have[u]; });
+      const one = function () { const u = q.shift(); return u ? c.add(u).catch(function () { /* 다음에 다시 */ }).then(one) : null; };
+      return Promise.all([one(), one(), one()]);
+    });
+  });
+}
+/* 목록에 없는 옛 그림은 새 판이 다 받은 뒤에 지움 */
+function picTidy(list) {
+  const keep = {}; list.forEach(function (h) { keep[new URL('pic/' + h + '.webp', BASE).href] = 1; });
+  return caches.open(PIC).then(function (c) { return c.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return !keep[k.url]; }).map(function (k) { return c.delete(k); })); }); });
+}
+self.addEventListener('message', function (e) {
+  /* 판 번호가 같은 화면의 부탁만 들음 — 다른 판 화면과 엇갈려 그 판 그림을 지우지 않게 */
+  const m = e.data; if (!m || m.b !== BUILD || m.t !== 'pics' && m.t !== 'pics+ny' || !PICS.length) return;
+  const ny = m.t === 'pics+ny', all = ny ? PICN.concat(PICS) : PICS;
+  e.waitUntil(picFill(all).then(function () { return picTidy(all); }).then(function () { return ny && caches.open(PIC); }).then(function (c) {
+    /* 새해 그림이 이 기기에 다 있을 때만 앱에 알림 — 없으면 앱이 겨울 그림을 씀 */
+    return c && Promise.all(PICN.map(function (h) { return c.match(new URL('pic/' + h + '.webp', BASE).href); })).then(function (r) { if (r.every(Boolean) && e.source) e.source.postMessage('ny-ok'); });
+  }).catch(function () { /* 다음에 다시 */ }));
+});
+
 self.addEventListener('install', function (e) {
   /* 앱 화면과 그 화면이 부르는 Firebase 묶음을 같이 보관 — 묶음 이름은 받은 화면에서 읽어 서로 어긋나지 않게 */
   e.waitUntil(caches.open(SHELL).then(function (c) {
@@ -43,7 +70,7 @@ self.addEventListener('install', function (e) {
         return Promise.all(need);
       });
     });
-  }).then(function () { return self.skipWaiting(); }));
+  }).then(function () { return Promise.race([picFill(PICS.slice(0, PICF)).catch(function () { /* 그림은 없어도 앱은 열림 */ }), new Promise(function (r) { setTimeout(r, 8000); })]); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -65,6 +92,7 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') { e.respondWith(nav(e, req)); return; }
   if (rel === 'ver.json' || rel === 'sw.js') return;
   if (SDK_RE.test(rel) && rel.indexOf('/') < 0) { e.respondWith(cacheFirst(req, SHELL)); return; }
+  if (/^pic\/[0-9a-f]{10}\.webp$/.test(rel)) { e.respondWith(cacheFirst(req, PIC)); return; }
   if (ICONS.indexOf(rel) >= 0 || rel === 'icon-512.png' || rel === 'icon-512-maskable.png') { e.respondWith(cacheFirst(req, SHELL)); return; }
   if (/^(gear\/(th\/)?|plan\/)[\w.-]+\.webp$/.test(rel) || /^walk\/[\w.-]+\.json$/.test(rel)) e.respondWith(img(e, req));
 });
