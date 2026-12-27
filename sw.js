@@ -5,11 +5,12 @@
    · ver.json(새 버전 확인)·다른 주소(Firebase 서버·날씨·글꼴·three.js)는 손대지 않음
    짐·배치 같은 자료는 여기서 보관하지 않는다(Firebase 가 이 기기 저장본에 따로 보관). */
 'use strict';
-const BUILD = "73d15c76ad46";
+const BUILD = "cc03167b2272";
 const SHELL = 'cs-shell-' + BUILD, IMG = 'cs-img';
 const BASE = new URL('./', self.location.href).href;
 const WALK = new URL('/camsuni-walk/', self.location.href).href; /* 산책 지도 자료(같은 주소의 따로 둔 공개 저장소) */
 const SDK_RE = /fb-sdk\.[0-9a-f]{10}\.js/;
+const W3_RE = /^walk3d\.[0-9a-f]{10}\.js$/; /* 3D로 걸어 보기 코드: 처음 누를 때 받아 이 판 보관함에 */
 const NAV_WAIT = 3500, IMG_MAX = 900, IMG_AGE = 3 * 864e5;
 const ICONS = ['manifest.webmanifest', 'icon290-192.png', 'icon290-48.png', 'touch290.png'];
 /* 같은 이름으로 사진을 바꾼 장비(앱 2.18 — 타프 4종 세트 사진 → 단품 사진): 새 판이 켜질 때 이 기기 보관본을 지워 바로 새 사진을 받음
@@ -89,15 +90,16 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.url.indexOf(WALK) === 0) { const f = req.url.slice(WALK.length); if (f === 'index.json') e.respondWith(walkIndex(e, req)); else if (/^[\w.-]+\.json$/.test(f)) e.respondWith(img(e, req)); return; }
+  if (req.url.indexOf(WALK) === 0) { const f = req.url.slice(WALK.length); if (/^(w3\/)?index\.json$/.test(f)) e.respondWith(walkIndex(e, req)); else if (/^(w3\/)?[\w.-]+\.json$/.test(f)) e.respondWith(img(e, req)); return; }
   if (req.url.indexOf(BASE) !== 0) return;
   const rel = req.url.slice(BASE.length).split(/[?#]/)[0];
   if (req.mode === 'navigate') { e.respondWith(nav(e, req)); return; }
   if (rel === 'ver.json' || rel === 'sw.js') return;
   if (SDK_RE.test(rel) && rel.indexOf('/') < 0) { e.respondWith(cacheFirst(req, SHELL)); return; }
+  if (W3_RE.test(rel)) { e.respondWith(cacheFirst(req, SHELL)); return; }
   if (/^pic\/[0-9a-f]{10}\.webp$/.test(rel)) { e.respondWith(cacheFirst(req, PIC)); return; }
   if (ICONS.indexOf(rel) >= 0 || rel === 'icon290-512.png' || rel === 'icon290-512-mask.png') { e.respondWith(cacheFirst(req, SHELL)); return; }
-  if (/^(gear\/(th\/)?|plan\/)[\w.-]+\.webp$/.test(rel) || /^walk\/[\w.-]+\.json$/.test(rel)) e.respondWith(img(e, req));
+  if (/^(gear\/(th\/)?|plan\/)[\w.-]+\.webp$/.test(rel) || /^walk\/(w3\/)?[\w.-]+\.json$/.test(rel)) e.respondWith(img(e, req));
 });
 
 /* 앱 2.74: 화면은 끝까지 다 받은 것만 씀 — 예전엔 응답 머리만 오면 '받았다'고 보고 넘겨, 신호가 약해 본문이 멈추면 보관본이 있어도 빈 화면이었음.
