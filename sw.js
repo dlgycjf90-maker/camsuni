@@ -5,13 +5,13 @@
    · ver.json(새 버전 확인)·다른 주소(Firebase 서버·날씨·글꼴·three.js)는 손대지 않음
    짐·배치 같은 자료는 여기서 보관하지 않는다(Firebase 가 이 기기 저장본에 따로 보관). */
 'use strict';
-const BUILD = "82f2f47136a0";
+const BUILD = "819c47c48d4e";
 const SHELL = 'cs-shell-' + BUILD, IMG = 'cs-img';
 const BASE = new URL('./', self.location.href).href;
 const WALK = new URL('/camsuni-walk/', self.location.href).href; /* 산책 지도 자료(같은 주소의 따로 둔 공개 저장소) */
 const SDK_RE = /fb-sdk\.[0-9a-f]{10}\.js/;
 const T3_RE = /^tent\/[0-9a-f]{10}\.json$/; /* 실제 모양 텐트 자료 */
-const W3_RE = /^walk3d\.[0-9a-f]{10}\.js$/; /* 3D로 걸어 보기 코드: 처음 누를 때 받아 이 판 보관함에 */
+const W3_RE = /^walk(3d|4t?)\.[0-9a-f]{10}\.js$/, W4_RE = /^walk4a\/[0-9a-f]{10}\/[a-z_]+\.(webp|json|hdr)$/; /* 3D로 걸어 보기 코드: 처음 누를 때 받아 이 판 보관함에 */
 const NAV_WAIT = 3500, IMG_MAX = 900, IMG_AGE = 3 * 864e5;
 const W3_FIX = Date.parse('2026-12-28T12:00:00+09:00'), W3_WAIT = 8000, W3_PL = /\/camsuni-walk\/w3\/-?\d[\w.-]*\.json/; /* 2.91 이 올린 3D 자료에 건물이 빠져 있었음: 이때보다 먼저 저장한 것은 새것을 먼저 받아 봄 */
 const ICONS = ['manifest.webmanifest', 'icon292-192.png', 'icon292-48.png', 'touch292.png'];
@@ -24,6 +24,8 @@ const PICS = ["803aa666be","1487420ad6","fe7c63067e","468dece3e1","2cacc4ae5c","
 function sea0() { const d = new Date(), n = (d.getMonth() + 1) * 100 + d.getDate(), x = PICX[n >= 1115 || n < 301 ? 'winter' : n < 601 ? 'spring' : n < 901 ? 'summer' : 'autumn'] || [0]; return x.slice(1, 1 + x[0]); }
 /* 텐트 팁(앱 2.93): tip/<내용 지문>.json·.webp — 본 것만 보관. TIPS[0] = 글, 나머지는 그림 */
 const TIPS = ["97495ff14d.json","8bdf8b2029.webp","5a4a1fa542.webp","82fb8fb947.webp","33d1b3b924.webp","2359ee32fd.webp","d7e3320122.webp","9bf3287879.webp","276404f66f.webp","9a3bc01bff.webp","11166b4142.webp","7465e4bef1.webp","be108a41fb.webp","6082f9bb7c.webp","4937624775.webp","e446661406.webp","289997f0e7.webp","155e9ca13e.webp","cba3241d85.webp","6327e657e7.webp","9fc954e1a4.webp","29ce766bfc.webp","f9d6053cfc.webp","f48b2032cf.webp","56cca8d8c4.webp","a2850c967e.webp","5ae51be511.webp","eeda14314f.webp","5fc086c160.webp","65995c680f.webp","93963a2123.webp","16a9b402c7.webp","289dc1e16b.webp","3b5222c82a.webp","0ca85da5f4.webp","06e4217caa.webp","bc965dfc4d.webp","3745e7dbd9.webp","df3ac9213c.webp","b24c2ce656.webp","864a8eed98.webp","87e8612f4f.webp","9e61903bcd.webp","a7828be45d.webp","99eb7de389.webp","6b5a292a83.webp","386857f931.webp","c6df739e37.webp","04930d958b.webp","baba9e51ae.webp","5fa60c6d2d.webp","9eed125595.webp","6f9cf289c4.webp","dd191a8476.webp","c222331c65.webp","41bd265bd4.webp","39b2878b63.webp","f158e7bc03.webp","bc4c73b698.webp","7d74991667.webp","720da2c474.webp","95682a00bc.webp","337116fc87.webp","84e1b9f85c.webp","2080ede9bf.webp","9c41251431.webp","a31c4df622.webp","11bdd73399.webp","48ca1dab20.webp","e5086e4d4a.webp","04990a6684.webp","4c5ede2301.webp","62e936572e.webp","9503bec7c0.webp","2cee34771a.webp","77149707dd.webp","7bb3c8bf41.webp","8c11f41af3.webp","5e268d95fa.webp","e3429902ed.webp","e4b909d61a.webp","2fa169adaa.webp","dfa0ede4e8.webp","c79c5da7d2.webp","749b71f09c.webp","3446e6837c.webp","c820c49c99.webp","9603616823.webp","087608d11e.webp","1a7cba593e.webp","7dcebb310c.webp","5f8f6b1b4f.webp","fb9404d7ab.webp","ea136221d5.webp","5913da87e2.webp","f6d2295d2f.webp","5c697a6124.webp","19232e4a32.webp","b1be0f3aaf.webp","789437d451.webp","2b2a3fda94.webp","3150180550.webp","97f569a0b5.webp","67dec8888b.webp","87bdcd56f6.webp","87648abfab.webp","7e0d5779c0.webp","b2051f044c.webp","571ef5298c.webp","62a61ddc45.webp","a8a60e0bb0.webp","123b6a2574.webp","691755d076.webp","4bbcae5e99.webp","ae81606f3d.webp","9c4cb2e3a5.webp","824655446c.webp"], TIP = 'cs-tip', TIP_RE = /^tip\/[0-9a-f]{10}\.(json|webp)$/;
+/* 실사풍 걷기 그림(3.00): walk4a/<내용 지문>/ — 따로 보관하고 다시 받지 않음. 새 판이 켜지면 지금 지문이 아닌 것만 지움 */
+const W4A = "walk4a/4091ba6175/", W4C = 'cs-walk4';
 const RENEW = ['p_recta_l', 'p_recta_m', 'p_hexa_l', 'p_hexa_m'];
 
 /* 같은 화면을 가리키는 주소는 한 칸에: ?j=초대코드·#…는 빼고 index.html 은 폴더 주소로 */
@@ -72,6 +74,10 @@ function tipTidy() {
   const k = {}; TIPS.forEach(function (f) { k[new URL('tip/' + f, BASE).href] = 1; });
   return Promise.resolve().then(function () { return caches.has(TIP); }).then(function (y) { return y && caches.open(TIP).then(function (c) { return c.keys().then(function (ks) { return Promise.all(ks.filter(function (q) { return !k[q.url]; }).map(function (q) { return c.delete(q); })); }); }); }).catch(function () { /* 다음에 */ });
 }
+function w4Tidy() {
+  const p = new URL(W4A, BASE).href;
+  return Promise.resolve().then(function () { return caches.has(W4C); }).then(function (y) { return y && W4A && caches.open(W4C).then(function (c) { return c.keys().then(function (ks) { return Promise.all(ks.filter(function (q) { return q.url.indexOf(p) !== 0; }).map(function (q) { return c.delete(q); })); }); }); }).catch(function () { /* 다음에 */ });
+}
 self.addEventListener('install', function (e) {
   /* 앱 화면과 그 화면이 부르는 Firebase 묶음을 같이 보관 — 묶음 이름은 받은 화면에서 읽어 서로 어긋나지 않게 */
   e.waitUntil(caches.open(SHELL).then(function (c) {
@@ -96,13 +102,13 @@ self.addEventListener('activate', function (e) {
     return caches.open(IMG).then(function (c) {
       return Promise.all(RENEW.reduce(function (a, id) { return a.concat(['gear/' + id + '.webp', 'gear/th/' + id + '.webp']); }, []).map(function (p) { return c.delete(new URL(p, BASE).href, { ignoreSearch: true }); }));
     });
-  }).catch(function () { /* 보관 공간을 못 열면 3일 뒤 새로 받음 */ }).then(tipTidy).then(function () { return self.clients.claim(); }));
+  }).catch(function () { /* 보관 공간을 못 열면 3일 뒤 새로 받음 */ }).then(tipTidy).then(w4Tidy).then(function () { return self.clients.claim(); }));
 });
 
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.url.indexOf(WALK) === 0) { const f = req.url.slice(WALK.length); if (/^(w[34]\/)?index\.json$/.test(f)) e.respondWith(walkIndex(e, req)); else if (/^(w[34]\/)?[\w.-]+\.json$/.test(f)) e.respondWith(img(e, req)); return; }
+  if (req.url.indexOf(WALK) === 0) { const f = req.url.slice(WALK.length); if (/^(w[34]\/)?index\.json$/.test(f)) e.respondWith(walkIndex(e, req)); else if (/^((w[34]|n4)\/)?[\w.-]+\.json$/.test(f)) e.respondWith(img(e, req)); return; }
   if (req.url.indexOf(BASE) !== 0) return;
   const rel = req.url.slice(BASE.length).split(/[?#]/)[0];
   if (req.mode === 'navigate') { e.respondWith(nav(e, req)); return; }
@@ -113,7 +119,8 @@ self.addEventListener('fetch', function (e) {
   if (/^pic\/[0-9a-f]{10}\.webp$/.test(rel)) { e.respondWith(cacheFirst(req, PIC)); return; }
   if (TIP_RE.test(rel)) { e.respondWith(cacheFirst(req, TIP)); return; }
   if (ICONS.indexOf(rel) >= 0 || rel === 'icon292-512.png' || rel === 'icon292-512-mask.png') { e.respondWith(cacheFirst(req, SHELL)); return; }
-  if (/^(gear\/(th\/)?|plan\/)[\w.-]+\.webp$/.test(rel) || /^walk\/(w[34]\/)?[\w.-]+\.json$/.test(rel)) e.respondWith(img(e, req));
+  if (W4_RE.test(rel)) { e.respondWith(cacheFirst(req, W4C)); return; }
+  if (/^(gear\/(th\/)?|plan\/)[\w.-]+\.webp$/.test(rel) || /^walk\/((w[34]|n4)\/)?[\w.-]+\.json$/.test(rel)) e.respondWith(img(e, req));
 });
 
 /* 앱 2.74: 화면은 끝까지 다 받은 것만 씀 — 예전엔 응답 머리만 오면 '받았다'고 보고 넘겨, 신호가 약해 본문이 멈추면 보관본이 있어도 빈 화면이었음.
